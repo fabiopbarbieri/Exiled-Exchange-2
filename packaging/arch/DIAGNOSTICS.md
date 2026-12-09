@@ -39,7 +39,7 @@ O script cria uma cópia em `dist/arch-build.*`, instala dependências pelos loc
 roda lint/build/testes, aplica o patch e recompila o addon. O prebuild linux-x64 é
 substituído pelo resultado antes do electron-builder. A montagem recusa um pacote
 sem o marcador nativo `exiled-native-diag-v1`. O arquivo final é
-`exiled-exchange-2-omarchy-0.16.3-4-x86_64.pkg.tar.zst`.
+`exiled-exchange-2-omarchy-0.16.3-5-x86_64.pkg.tar.zst`.
 
 `assemble.sh` é uma etapa interna para uma árvore já validada. Não executa os
 testes. O manifesto registra commit, estado Git, lockfiles, hash do módulo e
@@ -71,10 +71,10 @@ falha sem revelar sozinho seu gatilho.
 
 ## Instalação e reversão
 
-Antes de instalar, preserve um pacote da revisão 0.16.3-3 e confira o candidato
-com `pacman -Qip` e `pacman -Qlp`. Instale a revisão 4 com `sudo pacman -U`.
+Antes de instalar, preserve o pacote da revisão anterior e confira o candidato
+com `pacman -Qip` e `pacman -Qlp`. Instale a revisão nova com `sudo pacman -U`.
 A sessão já aberta continua com o binário anterior até ser encerrada e reaberta.
-Reverta com `sudo pacman -U <pacote-da-revisao-3>`; o perfil permanece separado
+Reverta com `sudo pacman -U <pacote-da-revisao-anterior>`; o perfil permanece separado
 e os logs não são apagados. Não substitua arquivos avulsos em `/opt`.
 
 ## Revisão 4: encerramento do hook
@@ -102,3 +102,12 @@ execuções do main empacotado invocam o callback real Quit da bandeja com event
 pendentes; outra encerra antes do timer inicial. Cada processo deve sair com
 código zero. Isso não simula um clique físico na bandeja nem comprova atalhos,
 overlay ou fechamento do PoE2 no desktop do usuário: esses aceites são manuais.
+
+## Revisão 5: integração do upstream/dev
+
+Base passa a ser `upstream/dev` (`0b6b65cb`, ainda 0.16.3): Electron 40.10.6,
+`electron-overlay-window` 5.0.1, cópia do item só com Ctrl+C, X11 forçado também
+no dev/AppImage e índices `.bin` gerados pelo plugin do Vite (o `build.sh` não chama
+mais `make-index-files`). `uiohook-napi` continua fixado em 1.5.4 para o patch.
+A troca do `electron-overlay-window` muda a base de comparação de crashes: overlay,
+foco e transparência no Hyprland/XWayland precisam de novo aceite manual no PoE2.

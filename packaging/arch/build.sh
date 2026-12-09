@@ -12,7 +12,6 @@ mkdir "$stage/source"
 tar -xzf "$stage/source.tar.gz" -C "$stage/source"
 cd "$stage/source/renderer"
 npm ci --no-audit --no-fund
-npm run make-index-files
 npm run lint
 npm run build
 npm test -- --run

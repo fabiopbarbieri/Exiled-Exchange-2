@@ -14,6 +14,7 @@ const POEDB_LANGS = {
   "es": "sp",
   "pt": "pt",
   "fr": "fr",
+  "th": "th",
 };
 
 const POE2DB_CONVERSIONS = new Map([
@@ -121,8 +122,10 @@ export function openPoedb(item: ParsedItem) {
 }
 export function openCoE(item: ParsedItem) {
   const encodedClipboard = encodeURIComponent(item.rawText);
+  const useBeta =
+    AppConfig().enableAlphas && AppConfig().alphas.includes("beta-coe");
   window.open(
-    `https://craftofexile.com/?game=poe2&eimport=${encodedClipboard}`,
+    `https://${useBeta ? "beta." : ""}craftofexile.com/?game=poe2&eimport=${encodedClipboard}`,
   );
 }
 

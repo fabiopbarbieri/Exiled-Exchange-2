@@ -37,3 +37,4 @@ O launcher força X11 (`--ozone-platform=x11`), passa `--no-updates` e usa o per
 - 0.16.3-2 (07/09/2026): primeira versão, build a partir do código-fonte dentro do PKGBUILD (substituída).
 - 0.16.3-3: instrumentação nativa e launcher com log.
 - 0.16.3-4: `HookLifecycle` (para o hook no `before-quit`).
+- 0.16.3-5: integração do `upstream/dev` de 08/12/2026 (overlay 5.0.1, cópia sem Alt, Thai, correções de parser).
