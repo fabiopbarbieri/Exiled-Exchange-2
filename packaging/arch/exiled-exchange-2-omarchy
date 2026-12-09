@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+profile="${XDG_CONFIG_HOME:-$HOME/.config}/exiled-exchange-2-omarchy"
+exec /usr/bin/python3 /usr/lib/exiled-exchange-2-omarchy/launcher.py \
+  /opt/exiled-exchange-2-omarchy/exiled-exchange-2-omarchy \
+  "$@" --ozone-platform=x11 --no-updates --user-data-dir="$profile"

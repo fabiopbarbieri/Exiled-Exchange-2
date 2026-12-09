@@ -1,0 +1,24 @@
+pkgname=exiled-exchange-2-omarchy
+pkgver=0.16.3
+pkgrel=4
+pkgdesc='Exiled Exchange 2 with native crash diagnostics for Omarchy'
+arch=('x86_64')
+url='https://github.com/Kvan7/exiled-exchange-2'
+license=('MIT')
+depends=('alsa-lib' 'at-spi2-core' 'cairo' 'dbus' 'expat' 'gcc-libs' 'glib2' 'glibc' 'gtk3' 'libcups' 'libdrm' 'libx11' 'libxcb' 'libxcomposite' 'libxdamage' 'libxext' 'libxfixes' 'libxkbcommon' 'libxrandr' 'libxt' 'libxtst' 'mesa' 'nspr' 'nss' 'pango' 'python')
+options=('!strip' '!debug')
+source=('payload.tar.gz')
+# build.sh substitutes the checksum of the locally validated payload.
+sha256sums=('PAYLOAD_SHA256')
+
+package() {
+  install -d "$pkgdir/opt/$pkgname"
+  cp -a "$srcdir/payload/app/." "$pkgdir/opt/$pkgname/"
+  chmod 4755 "$pkgdir/opt/$pkgname/chrome-sandbox"
+  install -Dm755 "$srcdir/payload/exiled-exchange-2-omarchy" "$pkgdir/usr/bin/$pkgname"
+  install -Dm644 "$srcdir/payload/launcher.py" "$pkgdir/usr/lib/$pkgname/launcher.py"
+  install -Dm644 "$srcdir/payload/exiled-exchange-2-omarchy.desktop" "$pkgdir/usr/share/applications/$pkgname.desktop"
+  install -Dm644 "$srcdir/payload/icon.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/$pkgname.png"
+  install -Dm644 "$srcdir/payload/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$srcdir/payload/provenance.txt" "$pkgdir/usr/share/doc/$pkgname/provenance.txt"
+}

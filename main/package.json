@@ -9,7 +9,10 @@
     "lint": "eslint src",
     "fix": "eslint src --fix",
     "check-types": "tsc --noemit",
-    "format": "prettier . --write "
+    "format": "prettier . --write ",
+    "build:native-diagnostics": "bash build/native-diagnostics/rebuild.sh",
+    "test:diagnostics": "python3 tests/test-native-diagnostics.py",
+    "test:lifecycle": "node --test tests/hook-lifecycle.test.mjs"
   },
   "author": {
     "name": "Garrett Parker"
@@ -21,7 +24,7 @@
   "main": "dist/main.js",
   "dependencies": {
     "electron-overlay-window": "4.0.2",
-    "uiohook-napi": "1.5.x"
+    "uiohook-napi": "1.5.4"
   },
   "devDependencies": {
     "@types/ini": "^4.1.0",

@@ -16,6 +16,7 @@ import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
 import { installExtension, VUEJS_DEVTOOLS } from "electron-devtools-installer";
 import { FileWriter } from "./host-files/FileWriter";
+import { HookLifecycle } from "./HookLifecycle";
 
 if (!app.requestSingleInstanceLock()) {
   app.exit();
@@ -25,6 +26,45 @@ if (process.platform !== "darwin") {
   app.disableHardwareAcceleration();
 }
 app.enableSandbox();
+// Native fatal errors bypass JS exception handlers; stderr is captured by the launcher.
+console.error(
+  JSON.stringify({
+    diagnostic: "exiled-start-v1",
+    revision: "exiled-native-diag-v1",
+    time: new Date().toISOString(),
+    pid: process.pid,
+    app: app.getVersion(),
+    electron: process.versions.electron,
+    node: process.versions.node,
+    napi: process.versions.napi,
+    uiohook: "1.5.4",
+  }),
+);
+function logLifecycle(event: string): void {
+  console.error(
+    JSON.stringify({
+      diagnostic: "exiled-lifecycle-v1",
+      event,
+      time: new Date().toISOString(),
+      pid: process.pid,
+    }),
+  );
+}
+const hookLifecycle = new HookLifecycle(uIOhook, logLifecycle);
+let initializationTimer: ReturnType<typeof setTimeout> | undefined;
+app.on("before-quit", () => {
+  logLifecycle("before-quit");
+  clearTimeout(initializationTimer);
+  try {
+    hookLifecycle.shutdown();
+  } catch (error) {
+    console.error("Failed to stop input hook during shutdown", error);
+    app.exit(1);
+  }
+});
+app.on("will-quit", () => {
+  logLifecycle("will-quit");
+});
 let tray: AppTray;
 
 (async () => {
@@ -63,6 +103,7 @@ let tray: AppTray;
   }
 
   app.on("ready", async () => {
+    if (hookLifecycle.isClosing) return;
     tray = new AppTray(eventPipe);
     const logger = new Logger(eventPipe);
     const gameConfig = new GameConfig(eventPipe, logger);
@@ -89,8 +130,10 @@ let tray: AppTray;
       logger.write(`error [unhandledRejection] ${(reason as Error).stack}`);
     });
 
-    setTimeout(
+    if (hookLifecycle.isClosing) return;
+    initializationTimer = setTimeout(
       async () => {
+        if (hookLifecycle.isClosing) return;
         const overlay = new OverlayWindow(eventPipe, logger, poeWindow);
         // eslint-disable-next-line no-new
         new OverlayVisibility(eventPipe, overlay, gameConfig);
@@ -101,6 +144,7 @@ let tray: AppTray;
           gameConfig,
           eventPipe,
         );
+        if (hookLifecycle.isClosing) return;
         eventPipe.onEventAnyClient(
           "CLIENT->MAIN::update-host-config",
           (cfg) => {
@@ -124,9 +168,16 @@ let tray: AppTray;
             fileWriter.restart(cfg.libraryAlpha, cfg.libraryOutputPath);
           },
         );
-        uIOhook.start();
-        console.log("uIOhook started");
+        if (!hookLifecycle.start()) return;
+        console.error(
+          JSON.stringify({
+            diagnostic: "exiled-hook-started-v1",
+            time: new Date().toISOString(),
+            pid: process.pid,
+          }),
+        );
         const port = await startServer(appUpdater, logger);
+        if (hookLifecycle.isClosing) return;
         // TODO: move up (currently crashes)
         logger.write(`info ${os.type()} ${os.release} / v${app.getVersion()}`);
         overlay.loadAppPage(port);
