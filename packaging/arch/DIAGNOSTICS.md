@@ -39,7 +39,7 @@ O script cria uma cópia em `dist/arch-build.*`, instala dependências pelos loc
 roda lint/build/testes, aplica o patch e recompila o addon. O prebuild linux-x64 é
 substituído pelo resultado antes do electron-builder. A montagem recusa um pacote
 sem o marcador nativo `exiled-native-diag-v1`. O arquivo final é
-`exiled-exchange-2-omarchy-0.16.3-5-x86_64.pkg.tar.zst`.
+`exiled-exchange-2-omarchy-1.0.101-1-x86_64.pkg.tar.zst`.
 
 `assemble.sh` é uma etapa interna para uma árvore já validada. Não executa os
 testes. O manifesto registra commit, estado Git, lockfiles, hash do módulo e

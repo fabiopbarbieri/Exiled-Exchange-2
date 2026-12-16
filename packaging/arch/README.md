@@ -38,3 +38,4 @@ O launcher força X11 (`--ozone-platform=x11`), passa `--no-updates` e usa o per
 - 0.16.3-3: instrumentação nativa e launcher com log.
 - 0.16.3-4: `HookLifecycle` (para o hook no `before-quit`).
 - 0.16.3-5: integração do `upstream/dev` de 08/12/2026 (overlay 5.0.1, cópia sem Alt, Thai, correções de parser).
+- 1.0.101-1 (16/12/2026): integração do `upstream/master` v1.0.101 (dados de itens e stats atualizados, traps como arma, assassin coin).

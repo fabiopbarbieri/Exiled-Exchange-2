@@ -1,6 +1,6 @@
 pkgname=exiled-exchange-2-omarchy
-pkgver=0.16.3
-pkgrel=5
+pkgver=1.0.101
+pkgrel=1
 pkgdesc='Exiled Exchange 2 with native crash diagnostics for Omarchy'
 arch=('x86_64')
 url='https://github.com/Kvan7/exiled-exchange-2'
