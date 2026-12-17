@@ -58,10 +58,9 @@ export const CATEGORY_TO_TRADE_ID = new Map([
   [ItemCategory.Ring, "accessory.ring"],
   [ItemCategory.RuneDagger, "weapon.runedagger"],
   [ItemCategory.Sceptre, "weapon.sceptre"],
-  [ItemCategory.Shield, "armour.shield"],
-  [ItemCategory.TowerShield, "armour.shield"],
-  [ItemCategory.Targe, "armour.shield"],
-  [ItemCategory.CrestShield, "armour.shield"],
+  [ItemCategory.TowerShield, "armour.towershield"],
+  [ItemCategory.Targe, "armour.targe"],
+  [ItemCategory.CrestShield, "armour.crestshield"],
   [ItemCategory.Staff, "weapon.staff"],
   [ItemCategory.Trap, "weapon.trap"],
   [ItemCategory.TwoHandedAxe, "weapon.twoaxe"],
@@ -1292,7 +1291,7 @@ export async function requestTradeResultList(
     await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH);
 
     const response = await Host.proxy(
-      `${getTradeEndpoint()}/api/trade2/search/${leagueId}`,
+      `${getTradeEndpoint()}/api/trade/search/poe2/${leagueId}`,
       {
         method: "POST",
         headers: {
@@ -1336,7 +1335,7 @@ export async function requestResults(
     await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH);
 
     const response = await Host.proxy(
-      `${getTradeEndpoint()}/api/trade2/fetch/${resultIds.join(",")}?query=${queryId}`,
+      `${getTradeEndpoint()}/api/trade/fetch/${resultIds.join(",")}?query=${queryId}`,
     );
     adjustRateLimits(RATE_LIMIT_RULES.FETCH, response.headers);
 
