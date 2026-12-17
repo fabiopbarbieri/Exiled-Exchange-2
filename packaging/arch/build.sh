@@ -1,38 +1,34 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 set -euo pipefail
-root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
-[[ $(node -p 'process.versions.node.split(".")[0]') == 24 ]] || {
-  echo 'Use Node 24 on PATH before building.' >&2; exit 1;
-}
-for tool in npm makepkg python3 tar sha256sum; do command -v "$tool" >/dev/null; done
-mkdir -p "$root/main/dist"
-out=$(mktemp -d "$root/main/dist/arch-build.XXXXXX")
-trap 'echo "Build directory: $out"' EXIT
-
-# Include current source changes, but never dependencies, build outputs or .git.
-# Only these application/packaging paths are eligible for the source snapshot.
-git ls-files --cached --others --exclude-standard -z -- \
-  main renderer ipc LICENSE packaging/arch > "$out/source-files"
-tar --null --verbatim-files-from --files-from="$out/source-files" \
-  --transform='s,^,source/,' -czf "$out/source.tar.gz"
-digest=$(sha256sum "$out/source.tar.gz" | cut -d ' ' -f1)
-version=$(node -p 'require("./main/package.json").version')
-[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-  echo 'Expected a stable x.y.z version; adjust Arch version mapping first.' >&2; exit 1;
-}
-python3 - "$root/packaging/arch/PKGBUILD" "$out/PKGBUILD" "$version" "$digest" <<'PY'
-import pathlib, sys
-source, target, version, digest = sys.argv[1:]
-pathlib.Path(target).write_text(pathlib.Path(source).read_text()
-    .replace('@VERSION@', version).replace('@SHA256@', digest))
-PY
-{
-  git rev-parse HEAD
-  git status --short
-  node --version
-  npm --version
-  sha256sum "$out/source.tar.gz"
-} > "$out/provenance.txt"
-cd "$out"
-makepkg --cleanbuild
+[[ $(node -p 'process.versions.node.split(".")[0]') == 24 ]] || { echo 'Select Node 24 before building' >&2; exit 1; }
+# Build in a disposable copy. Preserve the working tree and record all inputs.
+mkdir -p "$root/dist"
+stage=$(mktemp -d "$root/dist/arch-build.XXXXXX")
+tar --exclude=.git --exclude=node_modules --exclude=dist --exclude=__pycache__ \
+  -czf "$stage/source.tar.gz" -C "$root" .
+mkdir "$stage/source"
+tar -xzf "$stage/source.tar.gz" -C "$stage/source"
+cd "$stage/source/renderer"
+npm ci --no-audit --no-fund
+npm run lint
+npm run build
+npm test -- --run
+cd ../main
+npm ci --no-audit --no-fund
+npm run build:native-diagnostics
+npm run test:diagnostics
+npm run test:lifecycle
+npm run lint
+npm run build
+npm run package -- --linux --dir --publish never \
+  --config.productName=exiled-exchange-2-omarchy \
+  --config.executableName=exiled-exchange-2-omarchy \
+  --config.appId=com.fabiopbarbieri.exiled-exchange-2-omarchy
+if [[ -n "${EXILED_XVFB:-}" ]]; then
+  bash tests/test-electron-shutdown.sh "$PWD" "$stage/shutdown-tests"
+fi
+cd "$stage/source"
+python3 packaging/arch/test-launcher.py
+bash packaging/arch/assemble.sh "$stage" "$root"

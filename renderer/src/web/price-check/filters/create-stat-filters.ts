@@ -42,7 +42,10 @@ export function createExactStatFilters(
 ): StatFilter[] {
   performance.mark("create-exact-filters-start");
   let searchInRange = Math.min(2, opts.searchStatRange);
-  if (item.category === ItemCategory.Tablet) {
+  if (
+    item.category === ItemCategory.Tablet ||
+    item.category === ItemCategory.Relic
+  ) {
     searchInRange = 0;
   }
 
@@ -83,9 +86,7 @@ export function createExactStatFilters(
   }
 
   if (
-    (item.rarity === ItemRarity.Magic ||
-      (item.rarity === ItemRarity.Rare &&
-        explicitModifierCount(item).total < 5)) &&
+    (item.rarity === ItemRarity.Magic || item.rarity === ItemRarity.Rare) &&
     item.category !== ItemCategory.ClusterJewel &&
     item.category !== ItemCategory.Map &&
     item.category !== ItemCategory.HeistContract &&
@@ -149,6 +150,11 @@ export function createExactStatFilters(
         (source) =>
           source.modifier.info.tier != null && source.modifier.info.tier <= 2,
       );
+    } else if (
+      filter.tag === FilterTag.Desecrated ||
+      filter.tag === FilterTag.Crafted
+    ) {
+      filter.disabled = true;
     } else if (filter.tag !== FilterTag.Property) {
       filter.disabled = false;
     }
@@ -508,7 +514,8 @@ export function calculatedStatToFilter(
     const filterDefault =
       calc.stat.better === StatBetter.NotComparable
         ? { min: roll.value, max: roll.value }
-        : item.rarity === ItemRarity.Unique
+        : // @ts-expect-error dp is hijacked for the crit change pseudo, so when it is 2 then use deltas
+          item.rarity === ItemRarity.Unique || dp === 2
           ? {
               min: percentRollDelta(
                 roll.value,
@@ -731,9 +738,8 @@ export function finalFilterTweaks(ctx: FiltersCreationContext) {
       }
     }
     if (filter.sources.some((s) => s.stat.fromAddedAugment)) {
-      filter.editorAdded = filter.sources.find(
-        (s) => s.stat.fromAddedAugment,
-      )?.stat.fromAddedAugment;
+      filter.editorAdded = filter.sources.find((s) => s.stat.fromAddedAugment)
+        ?.stat.fromAddedAugment;
     }
     if (
       filter.sources.some((s) => s.modifier.info.addedIncr) &&

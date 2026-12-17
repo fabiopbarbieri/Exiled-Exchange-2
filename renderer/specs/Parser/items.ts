@@ -41,6 +41,7 @@ export class TestItem implements ParsedItem {
     | {
         empty: number;
         current: number;
+        available: number;
         normal: number;
         augments: Array<EditorItem | null>;
       }
@@ -49,7 +50,7 @@ export class TestItem implements ParsedItem {
   gemSockets?: { number: number; linked?: number; white: number } | undefined;
   stackSize?: { value: number; max: number } | undefined;
   isUnidentified: boolean = false;
-  isCorrupted: boolean = false;
+  isCorrupted?: { twice?: boolean };
   isUnmodifiable?: boolean | undefined;
   isMirrored?: boolean | undefined;
   influences: ItemInfluence[] = [];
@@ -137,6 +138,7 @@ function createEditorItem(
         categories: [],
         string: displayString,
         values: [value],
+        socketBound: false,
       },
     ],
     baseItem: {
@@ -526,6 +528,7 @@ HighDamageRareItem.requires = {
 HighDamageRareItem.augmentSockets = {
   empty: 0,
   current: 2,
+  available: 2,
   normal: 2,
   augments: [
     createEditorItem("Greater Iron Rune", "18% increased Physical Damage", 18),
@@ -587,6 +590,7 @@ ArmourHighValueRareItem.suffixCount = 3;
 ArmourHighValueRareItem.augmentSockets = {
   empty: 0,
   current: 3,
+  available: 3,
   normal: 2,
   augments: [
     createEditorItem(
@@ -653,7 +657,7 @@ WandRareItem.note = "~b/o 5 exalted";
 // #endregion WandRareItem
 
 // #region NormalShield
-export const NormalShield = new TestItem(`Item Class: Shields
+export const NormalShield = new TestItem(`Item Class: Targes
 Rarity: Normal
 Polished Targe
 --------
@@ -669,7 +673,7 @@ Grants Skill: Raise Shield
 --------
 Note: ~b/o 1 aug
 `);
-NormalShield.category = ItemCategory.Shield;
+NormalShield.category = ItemCategory.Targe;
 NormalShield.rarity = ItemRarity.Normal;
 NormalShield.itemLevel = 82;
 NormalShield.armourAR = 71;
@@ -769,32 +773,37 @@ TwoLineOneImplicitItem.implicitCount = 1;
 TwoLineOneImplicitItem.prefixCount = 2;
 TwoLineOneImplicitItem.suffixCount = 2;
 
-TwoLineOneImplicitItem.isCorrupted = true;
+TwoLineOneImplicitItem.isCorrupted = {};
 TwoLineOneImplicitItem.note = "~b/o 1 exalted";
 // #endregion TwoLineOneImplicitItem
 
 // #region Map
 export const RareMap = new TestItem(`Item Class: Waystones
 Rarity: Rare
-Desolate Route
+Twisted Vector
 Waystone (Tier 14)
 --------
+Monster Level: 78
 Revives Available: 2 (augmented)
-Pack Size: +34% (augmented)
-Rare Monsters: +28% (augmented)
-Waystone Drop Chance: +75% (augmented)
+Item Rarity: +52% (augmented)
+Pack Size: +9% (augmented)
+Monster Rarity: +23% (augmented)
+Waystone Drop Chance: +95% (augmented)
 --------
-Item Level: 80
+Item Level: 82
 --------
-{ Prefix Modifier "Shocking" (Tier: 1) }
-Area has patches of Shocked Ground — Unscalable Value
-{ Prefix Modifier "Painful" (Tier: 1) }
-28(26-30)% increased Monster Damage
-{ Suffix Modifier "of Splitting" (Tier: 2) }
-Monsters fire 2 additional Projectiles
-{ Suffix Modifier "of Destruction" (Tier: 1) }
-Monsters have 293(260-300)% increased Critical Hit Chance
-+26(26-30)% to Monster Critical Damage Bonus
+{ Prefix Modifier "Tough" (Tier: 1) }
+20(20-25)% more Monster Life
+{ Prefix Modifier "Fleeting" (Tier: 1) }
+Monsters have 10(10-15)% increased Attack, Cast and Movement Speed
+{ Prefix Modifier "Profane" (Tier: 1) }
+Monsters deal 17(15-19)% of Damage as Extra Chaos
+{ Suffix Modifier "of the Prism" (Tier: 1) }
++31(30-34)% Monster Elemental Resistances
+{ Suffix Modifier "of Erosion" (Tier: 1) }
+Players are periodically Cursed with Elemental Weakness — Unscalable Value
+{ Suffix Modifier "of Hexwarding" (Tier: 1) }
+40(50-40)% less effect of Curses on Monsters
 --------
 Can be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.
 `);
@@ -805,9 +814,10 @@ RareMap.info = {
   map: { tier: RareMap.mapTier },
 } as unknown as ParsedItem["info"];
 RareMap.mapRevives = 2;
-RareMap.mapPackSize = 34;
-RareMap.mapRareMonsters = 28;
-RareMap.mapDropChance = 75;
+RareMap.mapItemRarity = 52;
+RareMap.mapPackSize = 9;
+RareMap.mapMonsterRarity = 23;
+RareMap.mapDropChance = 95;
 RareMap.sectionCount = 5;
 // #endregion RareMap
 
@@ -817,6 +827,7 @@ Rarity: Rare
 Blasted Control
 Waystone (Tier 16)
 --------
+Monster Level: 80
 Revives Available: 0 (augmented)
 Pack Size: +20% (augmented)
 Magic Monsters: +30% (augmented)
@@ -931,6 +942,7 @@ FracturedItem.sectionCount = 9;
 FracturedItem.augmentSockets = {
   empty: 0,
   current: 2,
+  available: 2,
   normal: 2,
   augments: [
     createEditorItem("Greater Iron Rune", "18% increased Physical Damage", 18),
@@ -1006,6 +1018,7 @@ FracturedItemNoModMarked.sectionCount = 9;
 FracturedItemNoModMarked.augmentSockets = {
   empty: 0,
   current: 2,
+  available: 2,
   normal: 2,
   augments: [
     createEditorItem("Greater Iron Rune", "18% increased Physical Damage", 18),
@@ -1169,6 +1182,7 @@ ItemAllTheModifierTypes.suffixCount = 3;
 ItemAllTheModifierTypes.augmentSockets = {
   empty: 0,
   current: 2,
+  available: 2,
   normal: 2,
   augments: [
     createEditorItem("Greater Iron Rune", "18% increased Physical Damage", 18),
@@ -1179,7 +1193,7 @@ ItemAllTheModifierTypes.augmentSockets = {
     ),
   ],
 };
-ItemAllTheModifierTypes.isCorrupted = true;
+ItemAllTheModifierTypes.isCorrupted = {};
 ItemAllTheModifierTypes.isFractured = true;
 
 // #endregion ItemAllTheModifierTypes
@@ -1233,6 +1247,7 @@ SpectreIncSpirit.skillCount = 1;
 SpectreIncSpirit.augmentSockets = {
   empty: 0,
   current: 1,
+  available: 1,
   normal: 1,
   augments: [null],
 };
@@ -1398,6 +1413,7 @@ BowThreeAugments.implicitCount = 1;
 BowThreeAugments.augmentSockets = {
   empty: 0,
   current: 3,
+  available: 3,
   normal: 2,
   augments: [
     createEditorItem("Perfect Iron Rune", "20% increased Physical Damage", 20),
@@ -1411,3 +1427,105 @@ BowThreeAugments.augmentSockets = {
 };
 
 // #endregion BowThreeAugments
+
+// #region HighCritWeapon
+export const HighCritWeapon = new TestItem(`Item Class: Talismans
+Rarity: Magic
+Devastating Spiny Talisman of Unmaking
+--------
+Physical Damage: 60-99
+Critical Hit Chance: 15.95% (augmented)
+Attacks per Second: 1.25
+--------
+Requires: Level 67, 258 (augmented) Str, 195 (augmented) Int
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Devastating" (Tier: 1) — Damage, Elemental, Fire, Cold, Lightning }
+121(120-139)% increased Elemental Damage with Attacks
+{ Suffix Modifier "of Unmaking" (Tier: 1) — Attack, Critical }
++4.95(4.41-5)% to Critical Hit Chance
+`);
+
+HighCritWeapon.category = ItemCategory.Talisman;
+HighCritWeapon.rarity = ItemRarity.Magic;
+HighCritWeapon.itemLevel = 81;
+HighCritWeapon.weaponPHYSICAL = 79.5;
+HighCritWeapon.weaponCRIT = 15.95;
+HighCritWeapon.weaponAS = 1.25;
+HighCritWeapon.requires = {
+  level: 67,
+  str: 258,
+  dex: 0,
+  int: 195,
+};
+
+HighCritWeapon.info.refName = "Spiny Talisman";
+HighCritWeapon.sectionCount = 5;
+HighCritWeapon.prefixCount = 1;
+HighCritWeapon.suffixCount = 1;
+
+// #endregion HighCritWeapon
+
+// #region BloodMagicHelmet
+export const BloodMagicHelmet = new TestItem(`Item Class: Helmets
+Rarity: Unique
+Mask of the Sanguimancer
+Face Mask
+--------
+Evasion Rating: 63 (augmented)
+Energy Shield: 32 (augmented)
+--------
+Requires: Level 30, 10 Dex, 10 Int
+--------
+Sockets: S
+--------
+Item Level: 82
+--------
+18% increased Armour, Evasion and Energy Shield (rune)
+--------
+{ Unique Modifier — Attribute }
++13(10-20) to Strength
+{ Unique Modifier — Attribute }
++17(10-20) to Intelligence
+{ Unique Modifier — Caster, Critical }
+21(20-40)% increased Critical Hit Chance for Spells
+{ Unique Modifier — Life, Mana }
+Blood Magic — Unscalable Value
+{ Unique Modifier — Evasion, Energy Shield }
++21(20-25) to Evasion Rating
++11(10-15) to maximum Energy Shield
+--------
+A terror of ancient times, his identity
+remains lost... but his power does not.
+`);
+
+BloodMagicHelmet.category = ItemCategory.Helmet;
+BloodMagicHelmet.rarity = ItemRarity.Unique;
+BloodMagicHelmet.armourES = 44;
+BloodMagicHelmet.itemLevel = 82;
+BloodMagicHelmet.requires = {
+  level: 30,
+  str: 0,
+  dex: 10,
+  int: 10,
+};
+
+BloodMagicHelmet.info.refName = "Mask of the Sanguimancer";
+BloodMagicHelmet.sectionCount = 8;
+BloodMagicHelmet.uniqueAffixCount = 5;
+BloodMagicHelmet.rollingUniqueAffixCount = 5;
+BloodMagicHelmet.augmentSockets = {
+  empty: 0,
+  current: 1,
+  available: 1,
+  normal: 1,
+  augments: [
+    createEditorItem(
+      "Greater Iron Rune",
+      "18% increased Armour, Evasion and Energy Shield",
+      18,
+    ),
+  ],
+};
+// #endregion BloodMagicHelmet

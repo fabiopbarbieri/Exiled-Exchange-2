@@ -88,30 +88,38 @@ export async function initConfig() {
   updateConfig(upgradeConfig(config));
 }
 
-export function poeWebApi() {
+export function poeWebApi(_new: boolean = true) {
   const { realm, preferredTradeSite, language } = AppConfig();
+  const domain = `pathofexile${_new ? "2" : ""}`;
+
   if (preferredTradeSite === "www") {
-    return "www.pathofexile.com";
+    return `${_new ? "" : "www."}${domain}.com`;
   }
   switch (language) {
     case "en":
-      return "www.pathofexile.com";
+      return `${_new ? "" : "www."}${domain}.com`;
     case "ru":
-      return "ru.pathofexile.com";
+      return `ru.${domain}.com`;
     case "cmn-Hant":
-      return realm === "pc-garena" ? "pathofexile.tw" : "www.pathofexile.com";
+      if (_new) {
+        return realm === "pc-garena" ? "pathofexile2.tw" : "pathofexile2.com";
+      } else {
+        return realm === "pc-garena" ? "pathofexile.tw" : "www.pathofexile.com";
+      }
     case "ko":
-      return "poe.kakaogames.com";
+      return _new ? "poe2.kakaogames.com" : "poe.kakaogames.com";
     case "ja":
-      return "jp.pathofexile.com";
+      return `jp.${domain}.com`;
     case "de":
-      return "de.pathofexile.com";
+      return `de.${domain}.com`;
     case "es":
-      return "es.pathofexile.com";
+      return `es.${domain}.com`;
     case "pt":
-      return "br.pathofexile.com";
+      return `br.${domain}.com`;
     case "fr":
-      return "fr.pathofexile.com";
+      return `fr.${domain}.com`;
+    case "th":
+      return `th.${domain}.com`;
   }
 }
 
@@ -143,7 +151,8 @@ export interface Config {
   logKeys: boolean;
   accountName: string;
   stashScroll: boolean;
-  language: "en" | "ru" | "cmn-Hant" | "ko" | "ja" | "de" | "es" | "pt" | "fr";
+  language:
+    "en" | "ru" | "cmn-Hant" | "ko" | "ja" | "de" | "es" | "pt" | "fr" | "th";
   preferredTradeSite: "default" | "www";
   realm: "pc-ggg" | "pc-garena";
   widgets: widget.Widget[];
@@ -151,13 +160,13 @@ export interface Config {
   showAttachNotification: boolean;
   overlayAlwaysClose: boolean;
   enableAlphas: boolean;
-  alphas: Array<"library">;
+  alphas: Array<"library" | "beta-coe">;
   tipsFrequency: TipsFrequency;
   readClientLog: boolean; // default to false, opt-in only
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 35,
+  configVersion: 37,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -499,8 +508,11 @@ function upgradeConfig(_config: Config): Config {
   const priceCheck = config.widgets.find(
     (w) => w.wmType === "price-check",
   ) as widget.PriceCheckWidget;
-  if (priceCheck.rememberCurrency === undefined) {
-    priceCheck.rememberCurrency = false;
+  if (priceCheck.listingType === undefined) {
+    priceCheck.listingType = "securable";
+  }
+  if (priceCheck.defaultCurrency === undefined) {
+    priceCheck.defaultCurrency = null;
   }
 
   for (const widget of config.widgets) {
@@ -643,10 +655,11 @@ function upgradeConfig(_config: Config): Config {
 
   if (config.configVersion < 31) {
     // NOTE: v0.15.0 || poe0.4.0k
-    const priceCheck = config.widgets.find(
-      (w) => w.wmType === "price-check",
-    ) as widget.PriceCheckWidget;
-    priceCheck.rememberListingType = false;
+    // removed
+    // const priceCheck = config.widgets.find(
+    //   (w) => w.wmType === "price-check",
+    // ) as widget.PriceCheckWidget;
+    // priceCheck.rememberListingType = false;
 
     config.configVersion = 31;
   }
@@ -684,6 +697,27 @@ function upgradeConfig(_config: Config): Config {
 
     config.configVersion = 35;
   }
+
+  if (config.configVersion < 36) {
+    // NOTE: v0.16.8? || poe1.0.0 (pre-release)
+    const itemCheck = config.widgets.find(
+      (w) => w.wmType === "item-check",
+    ) as ItemCheckWidget;
+    itemCheck.filterBladeKey = null;
+
+    config.configVersion = 36;
+  }
+
+  if (config.configVersion < 37) {
+    // NOTE: v0.16.8? || poe1.0.0 (pre-release)
+    const itemCheck = config.widgets.find(
+      (w) => w.wmType === "price-check",
+    ) as widget.PriceCheckWidget;
+    itemCheck.showItemCheck = true;
+
+    config.configVersion = 37;
+  }
+
   /* eslint-enable */
 
   return config as unknown as Config;
@@ -722,6 +756,12 @@ function getConfigForHost(): HostConfig {
     actions.push({
       shortcut: itemCheck.craftOfExileKey,
       action: { type: "copy-item", target: "open-craft-of-exile" },
+    });
+  }
+  if (itemCheck.filterBladeKey) {
+    actions.push({
+      shortcut: itemCheck.filterBladeKey,
+      action: { type: "copy-item", target: "open-filterblade" },
     });
   }
   if (itemCheck.poedbKey) {

@@ -89,6 +89,7 @@ export default {
   FRACTURED_ITEM: 'Расколотый предмет',
   SANCTIFIED: 'Освящено',
   HYPHEN: '-',
+  WAYSTONE_MONSTER_LEVEL: 'Уровень монстров: ',
   WAYSTONE_REVIVES: 'Доступно возрождений: ',
   WAYSTONE_PACK_SIZE: 'Размер групп монстров: ',
   WAYSTONE_MAGIC_MONSTERS: 'Волшебные монстры: ',
@@ -138,10 +139,10 @@ export default {
   // [Array]
   INCURSION_MODS: ['Guatelitzi\'s', 'Xopec\'s', 'Topotante\'s', 'Tacati\'s', 'Matatl\'s', 'of Matatl', 'Citaqualotl\'s', 'of Citaqualotl', 'of Tacati', 'of Guatelitzi', 'of Puhuarte'],
   ITEM_SUPERIOR: /^(.*) высокого качества$/,
-  ITEM_EXCEPTIONAL: /^Образцовое (.*)$/,
+  ITEM_EXCEPTIONAL: /^(?:Образцовый|Образцовая|Образцовое|Образцовые|Образцовые|Образцовые) (.*)$/,
   MAP_BLIGHTED: /^Заражённая (.*)$/,
   MAP_BLIGHT_RAVAGED: /^Разорённая Скверной (.*)$/,
-  ITEM_SYNTHESISED: /^Синтезированное (.*)$/,
+  ITEM_SYNTHESISED: /^(?:Синтезированный|Синтезированная|Синтезированное|Синтезированные|Синтезированные|Синтезированные) (.*)$/,
   FLASK_CHARGES: /^Содержит зарядов: \d+$/,
   // [Manual]
   METAMORPH_BRAIN: /^.* Brain$/,
