@@ -1,5 +1,6 @@
 import { Host } from "@/web/background/IPC";
 import { AppConfig } from "@/web/Config";
+import { CLIENT_STRINGS as _$ } from "@/assets/data";
 import { ItemRarity, ParsedItem, parseClipboard } from "@/parser";
 import { ItemCheckWidget } from "./widget";
 import { ARMOUR, ItemCategory } from "@/parser/meta";
@@ -129,7 +130,9 @@ export function openPoedb(item: ParsedItem) {
   window.open(`https://poe2db.tw/${POEDB_LANGS[AppConfig().language]}/${path}`);
 }
 export function openCoE(item: ParsedItem) {
-  const encodedClipboard = encodeURIComponent(item.rawText);
+  const encodedClipboard = encodeURIComponent(
+    removeCannotUseSection(item.rawText),
+  );
   const useBeta =
     AppConfig().enableAlphas && AppConfig().alphas.includes("beta-coe");
   window.open(
@@ -166,6 +169,15 @@ export function findSamePricedItems(item: ParsedItem) {
     name: "CLIENT->MAIN::user-action",
     payload: { action: "stash-search", text },
   });
+}
+
+// Craft of Exile can't find the item base when this section is present
+function removeCannotUseSection(rawText: string) {
+  const lines = rawText.split("\n");
+  if (lines[2]?.trimEnd() !== _$.CANNOT_USE_ITEM) return rawText;
+
+  lines.splice(2, 2); // the line itself and the "--------" after it
+  return lines.join("\n");
 }
 
 function encodePoe2dbUri(text: string) {
@@ -212,4 +224,5 @@ function getPoe2dbPath(item: ParsedItem) {
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export const __testExports = {
   encodePoe2dbUri,
+  removeCannotUseSection,
 };
