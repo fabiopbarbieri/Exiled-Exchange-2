@@ -875,6 +875,61 @@ RareMapFakeAllProps.mapEffectiveness = 45;
 RareMapFakeAllProps.sectionCount = 6;
 // #endregion RareMapFakeAllProps
 
+// #region Map8Mod
+export const Map8Mod = new TestItem(`Item Class: Waystones
+Rarity: Rare
+Tranquil Progression
+Waystone (Tier 15)
+--------
+Monster Level: 79
+Revives Available: 0 (augmented)
+Item Rarity: +12% (augmented)
+Pack Size: +29% (augmented)
+Monster Rarity: +19% (augmented)
+Monster Effectiveness: +26% (augmented)
+Waystone Drop Chance: +100% (augmented)
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Puncturing" (Tier: 1) }
+Monsters have 18(15-20)% chance to inflict Bleeding on Hit
+{ Prefix Modifier "Venomous" (Tier: 1) }
+Monsters have 30(27-33)% chance to Poison on Hit
+{ Prefix Modifier "Destructive" (Tier: 1) }
+Monsters have 232(200-240)% increased Critical Hit Chance
+Monsters have +24(21-25)% Critical Damage Bonus
+{ Prefix Modifier "Shattering" (Tier: 1) }
+Monsters Break Armour equal to 29(25-30)% of Physical Damage dealt
+{ Suffix Modifier "of Shocking" (Tier: 1) }
+Area has patches of Shocked Ground — Unscalable Value
+{ Suffix Modifier "of Fatigue" (Tier: 1) }
+Players have 27(30-25)% less Cooldown Recovery Rate
+{ Suffix Modifier "of Evasion" (Tier: 1) }
+Monsters are Evasive
+{ Suffix Modifier "of the Unwavering" (Tier: 1) }
+Monsters have 76(70-79)% increased Ailment Threshold
+Monsters have 69(60-69)% increased Stun Threshold
+--------
+Can be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.
+--------
+Corrupted
+`);
+Map8Mod.category = ItemCategory.Map;
+Map8Mod.rarity = ItemRarity.Rare;
+Map8Mod.mapTier = 15;
+Map8Mod.isCorrupted = {};
+Map8Mod.info = {
+  map: { tier: Map8Mod.mapTier },
+} as unknown as ParsedItem["info"];
+Map8Mod.mapRevives = 0;
+Map8Mod.mapItemRarity = 12;
+Map8Mod.mapPackSize = 29;
+Map8Mod.mapMonsterRarity = 19;
+Map8Mod.mapDropChance = 100;
+Map8Mod.mapEffectiveness = 26;
+Map8Mod.sectionCount = 6;
+// #endregion Map8Mod
+
 // #region FracturedItem
 export const FracturedItem = new TestItem(`Item Class: Bows
 Rarity: Rare
@@ -1428,6 +1483,45 @@ BowThreeAugments.augmentSockets = {
 
 // #endregion BowThreeAugments
 
+// #region HeartOfTheWell
+export const HeartOfTheWell = new TestItem(`Item Class: Jewels
+Rarity: Unique
+Heart of the Well
+Diamond
+--------
+Limited to: 1
+--------
+Item Level: 73
+--------
+{ Prefix Modifier "Veiled" }
+Desecrated Prefix
+{ Prefix Modifier "Veiled" }
+Desecrated Prefix
+{ Suffix Modifier "Veiled" }
+Desecrated Suffix
+{ Suffix Modifier "Veiled" }
+Desecrated Suffix
+{ Suffix Modifier "Veiled" }
+Desecrated Suffix
+--------
+Countless souls scream in agonising harmony,
+forever sinking under the weight of the newly dead.
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
+`);
+
+HeartOfTheWell.category = ItemCategory.Jewel;
+HeartOfTheWell.rarity = ItemRarity.Unique;
+HeartOfTheWell.itemLevel = 73;
+
+HeartOfTheWell.info.refName = "Heart of the Well";
+HeartOfTheWell.sectionCount = 6;
+HeartOfTheWell.prefixCount = 2;
+HeartOfTheWell.suffixCount = 3;
+HeartOfTheWell.isVeiled = true;
+
+// #endregion HeartOfTheWell
+
 // #region HighCritWeapon
 export const HighCritWeapon = new TestItem(`Item Class: Talismans
 Rarity: Magic
@@ -1529,3 +1623,49 @@ BloodMagicHelmet.augmentSockets = {
   ],
 };
 // #endregion BloodMagicHelmet
+
+// #region Mageblood
+export const Mageblood = new TestItem(`Item Class: Belts
+Rarity: Unique
+Mageblood
+Utility Belt
+--------
+Requires: Level 55
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+20% of Flask Recovery applied Instantly
+{ Implicit Modifier — Charm }
+Has 2(1-2) Charm Slots
+--------
+{ Unique Modifier }
+Legacy of Gold(...) — Unscalable Value
+{ Unique Modifier }
+Legacy of Silver(...) — Unscalable Value
+{ Unique Modifier }
+Legacy of Quicksilver(...) — Unscalable Value
+{ Unique Modifier }
+Legacy of Jade(...) — Unscalable Value
+{ Unique Modifier }
+All Mage's Legacies have 39(25-50)% increased effect per duplicate Mage's Legacy you have
+--------
+Rivers of power coursed through their veins.
+Now, that power is yours, for good or ill.
+`);
+
+Mageblood.category = ItemCategory.Belt;
+Mageblood.rarity = ItemRarity.Unique;
+Mageblood.itemLevel = 81;
+Mageblood.requires = {
+  level: 55,
+  str: 0,
+  dex: 0,
+  int: 0,
+};
+
+Mageblood.info.refName = "Mageblood";
+Mageblood.sectionCount = 6;
+Mageblood.uniqueAffixCount = 5;
+Mageblood.rollingUniqueAffixCount = 5;
+// #endregion Mageblood
