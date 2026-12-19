@@ -1,4 +1,4 @@
-import { screen, globalShortcut } from "electron";
+import { screen, globalShortcut, type Point } from "electron";
 import { uIOhook, UiohookKey, UiohookWheelEvent } from "uiohook-napi";
 import {
   isModKey,
@@ -27,6 +27,7 @@ export class Shortcuts {
   private logKeys = false;
   private areaTracker: WidgetAreaTracker;
   private clipboard: HostClipboard;
+  private lastMousePosition?: Point;
 
   static async create(
     logger: Logger,
@@ -89,6 +90,12 @@ export class Shortcuts {
         }`,
       );
     });
+
+    if (process.platform === "linux") {
+      uIOhook.on("mousemove", (e) => {
+        this.lastMousePosition = { x: e.x, y: e.y };
+      });
+    }
 
     uIOhook.on("wheel", (e) => {
       if (!e.ctrlKey || !this.poeWindow.isActive || !this.stashScroll) return;
@@ -163,6 +170,15 @@ export class Shortcuts {
     );
   }
 
+  private getCursorPosition(): Point {
+    // On XWayland, Electron can keep returning the last position seen by the
+    // overlay window, which opens the price check on the wrong side.
+    if (this.lastMousePosition) {
+      return screen.screenToDipPoint(this.lastMousePosition);
+    }
+    return screen.getCursorScreenPoint();
+  }
+
   private register() {
     for (const entry of this.actions) {
       const isOk = globalShortcut.register(
@@ -203,7 +219,7 @@ export class Shortcuts {
           } else if (entry.action.type === "copy-item") {
             const { action } = entry;
 
-            const pressPosition = screen.getCursorScreenPoint();
+            const pressPosition = this.getCursorPosition();
 
             this.clipboard
               .readItemText()
